@@ -1,0 +1,26 @@
+The MIT license of this project covers its code, not the data below.
+
+MNIST handwritten digits
+------------------------
+Source:  https://yann.lecun.com/exdb/mnist/
+Authors: Yann LeCun, Corinna Cortes and Christopher J.C. Burges
+Based on NIST Special Databases 1 and 3.
+
+What this repository contains:
+- docs/model.js holds 131 images from the MNIST training split. The page mixes
+  them into each correction so that the network keeps what it already knows.
+- The network in assets/ and docs/model.js was trained on MNIST and on symbols
+  drawn by inksum/glyphs.py.
+- Results in assets/ and docs/results.js were measured on the MNIST test split.
+- The full dataset is not included. The scripts download it from
+  https://github.com/fgnt/mnist and verify its SHA-256 checksums.
+
+Terms: the original page states no licence. Copies are published under
+differing terms, among them CC BY-SA 3.0
+(https://creativecommons.org/licenses/by-sa/3.0/). To respect the strictest of
+these, treat the MNIST images in this repository as CC BY-SA 3.0: keep this
+attribution and share modified images under the same terms. The images were
+only re-encoded here.
+
+Reference: Y. LeCun, L. Bottou, Y. Bengio, P. Haffner. Gradient-based learning
+applied to document recognition. Proceedings of the IEEE, 86(11), 1998.

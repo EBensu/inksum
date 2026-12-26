@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The page may load files only from its own server and cannot send requests anywhere else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Inksum</title>
+<meta name="description" content="Write arithmetic by hand. A neural network built from scratch reads it and works it out.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23fff'/><path d='M8 11h16M8 20h16' stroke='%23d4202a' stroke-width='4' stroke-linecap='round'/></svg>">
+<style>
+@font-face{font-family:Andika;font-weight:400;font-display:swap;src:url(fonts/andika-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+20,U+A0,U+100-130,U+132-148,U+14A-151,U+154-2BA,U+2BC-2C5,U+2C7-2CC,U+2CE-2D7,U+2DD-301,U+303-304,U+308-309,U+323,U+329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20BF,U+2113,U+2C60-2C7F,U+A720-A799,U+A7A0-A7B9,U+A7C4-A7C6,U+A7F7-A7FF}
+@font-face{font-family:Andika;font-weight:700;font-display:swap;src:url(fonts/andika-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+20,U+A0,U+100-130,U+132-148,U+14A-151,U+154-2BA,U+2BC-2C5,U+2C7-2CC,U+2CE-2D7,U+2DD-301,U+303-304,U+308-309,U+323,U+329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20BF,U+2113,U+2C60-2C7F,U+A720-A799,U+A7A0-A7B9,U+A7C4-A7C6,U+A7F7-A7FF}
+@font-face{font-family:Andika;font-weight:400;font-display:swap;src:url(fonts/andika-latin-400-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308-309,U+323,U+329,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+FEFF,U+FFFD}
+@font-face{font-family:Andika;font-weight:700;font-display:swap;src:url(fonts/andika-latin-700-normal.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308-309,U+323,U+329,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+FEFF,U+FFFD}
+@font-face{font-family:'Playpen Sans';font-weight:100 800;font-display:swap;src:url(fonts/playpen-sans-math-wght-normal.woff2) format('woff2');unicode-range:U+D,U+20-7E,U+A0,U+A7,U+AC,U+B1,U+D7,U+F7,U+302-303,U+307-308,U+312,U+315,U+326-327,U+32F-330,U+332,U+338,U+391-3A1,U+3A3-3A9,U+3B1-3C9,U+2032-2033,U+2071,U+2074,U+2126,U+2202,U+2206,U+220F,U+2211-2212,U+2215,U+2219-221A,U+221E,U+222B,U+2248,U+2260,U+2264-2265,U+25CA,U+25CC}
+@font-face{font-family:'Playpen Sans';font-weight:100 800;font-display:swap;src:url(fonts/playpen-sans-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+D,U+20,U+A0,U+100-130,U+132-148,U+14A-151,U+154-17F,U+181-183,U+186-18A,U+18E-194,U+196-199,U+19C-19D,U+19F-1A1,U+1A4-1A5,U+1A9,U+1AC-1B4,U+1B7-1B9,U+1C0-1C3,U+1CD-1DD,U+1E2-1E3,U+1E6-1E7,U+1EA-1EB,U+1EE-1F0,U+1F8-1F9,U+1FC-201,U+204-205,U+208-209,U+20C-20D,U+212-215,U+218-21B,U+226-229,U+232-233,U+237,U+241-242,U+244-245,U+248-249,U+24C-24D,U+250-251,U+253-254,U+256-257,U+259,U+25B,U+260,U+263-266,U+268-26A,U+26C,U+26F,U+271-272,U+275,U+27D-27E,U+283,U+288-28C,U+28E,U+292,U+294,U+298,U+29D,U+2B0,U+2B7,U+2BC,U+2C0,U+2C7-2C9,U+2D7,U+2DD,U+2EE,U+300-301,U+303-304,U+308-309,U+323,U+329,U+1D43,U+1D49,U+1D4B,U+1D52-1D53,U+1D58,U+1D7D,U+1DA4,U+1DB6,U+1E04-1E07,U+1E0A-1E0F,U+1E12-1E15,U+1E1A-1E1D,U+1E22-1E25,U+1E2C-1E2F,U+1E32-1E37,U+1E3C-1E3F,U+1E42-1E4F,U+1E54-1E55,U+1E5A-1E5B,U+1E5E-1E63,U+1E6A-1E75,U+1E78-1E79,U+1E7C-1E85,U+1E8A-1E8B,U+1E90-1E95,U+1E9E,U+1EF2-1EF9,U+2020,U+20A6,U+20AA-20AB,U+20AE,U+20B4,U+20B8-20BA,U+20BD,U+20BF,U+2C63-2C64,U+2C6D-2C6F,U+2C72-2C73,U+A789-A78D,U+A7AA,U+A7AD-A7AE,U+A7B2,U+A7B4-A7B7,U+A7C7-A7C8,U+A7CB}
+@font-face{font-family:'Playpen Sans';font-weight:100 800;font-display:swap;src:url(fonts/playpen-sans-latin-wght-normal.woff2) format('woff2');unicode-range:U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308-309,U+323,U+329,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
+/* A squared school notebook: ballpoint blue for the writer, red pen for the network's marks. */
+:root{color-scheme:light dark;--paper:light-dark(#fff,#10132b);--grid:light-dark(#d3e4f6,#232a52);--ink:light-dark(#1c2fa8,#b3c0ff);
+--text:light-dark(#151a3d,#e8ebff);--soft:light-dark(#525a80,#a5acd4);--red:light-dark(#cf1b28,#ff7a80);--field:light-dark(#1c2fa8,#1d2a86);--sq:24px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--text);font:17px/1.55 Andika,Verdana,sans-serif;overflow-x:clip}
+.wrap{max-width:1120px;margin:auto;padding-inline:20px}
+h1,h2{line-height:1.1;margin:0;font-weight:700;text-wrap:balance}h2{font-size:clamp(26px,4vw,36px)}
+button{font:inherit;color:inherit;min-height:44px;cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-block:16px 12px}
+h1{font-size:clamp(32px,5vw,44px)}header p{margin:0;flex:1 1 280px;color:var(--soft)}
+#lang{border:0;background:none;text-decoration:underline;text-underline-offset:4px;padding:0 6px}@media(max-width:600px){header p{order:3;flex-basis:100%}h1{flex:1}}
+#sheet{position:relative;height:clamp(270px,46vh,430px);border-block:2px solid var(--grid);overflow:hidden;
+background:linear-gradient(90deg,transparent 22px,var(--red) 22px 23.5px,transparent 23.5px),
+repeating-linear-gradient(var(--grid) 0 1px,transparent 1px var(--sq)),repeating-linear-gradient(90deg,var(--grid) 0 1px,transparent 1px var(--sq))}
+#pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.mark{position:absolute;border:0;background:none;padding:0;color:var(--red);font:700 22px/1 "Playpen Sans",cursive;width:44px;margin-left:-22px;display:grid;justify-items:center;align-content:start;padding-top:9px}
+.mark::before{content:"";position:absolute;top:2px;left:50%;width:var(--w);transform:translateX(-50%);border-top:2.5px solid;border-radius:2px;opacity:.55}
+.mark[aria-pressed=true]::before{opacity:1;border-top-width:5px}.mark.unsure{text-decoration:underline wavy 2px;text-underline-offset:5px}
+#answer{position:absolute;color:var(--red);font:700 clamp(38px,7vw,64px)/1 "Playpen Sans",cursive;pointer-events:none;white-space:nowrap}
+#answer.in{animation:write .35s ease-out}@keyframes write{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;padding-block:14px 6px}
+.bar button,.plain{border:2px solid var(--ink);color:var(--ink);background:var(--paper);border-radius:4px;padding:4px 16px}
+.bar button:hover,.plain:hover{background:var(--ink);color:var(--paper)}.bar button:disabled{opacity:.4;pointer-events:none}
+#say{margin:6px 0 34px;min-height:3.1em;max-width:62ch}
+</style>
+<header class="wrap"><h1>Inksum</h1><p data-t="lead"></p><button id="lang"></button></header>
+<div id="sheet"><canvas id="pad" role="img"></canvas><div id="marks"></div><div id="answer" aria-hidden="true"></div></div>
+<div class="wrap">
+<div class="bar"><button id="undo" data-t="undo"></button><button id="clear" data-t="clear"></button><button id="sample" data-t="sample"></button></div>
+<p id="say" aria-live="polite"></p>
+</div>
+
+<style>
+#look{padding-block:10px 56px}#look>p{max-width:64ch;margin:10px 0 22px}
+.view{display:grid;grid-template-columns:minmax(0,236px) minmax(0,150px) minmax(0,96px) minmax(280px,1fr);gap:14px 30px;align-items:start}
+.view figure{margin:0}.view canvas{display:block;width:100%;image-rendering:pixelated;border:1px solid var(--grid)}
+figcaption,.cap{font-size:14.5px;line-height:1.35;color:var(--soft);margin-top:8px}
+#out{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#out button{position:relative;height:54px;border:1.5px solid var(--grid);border-radius:4px;background:var(--paper);overflow:hidden;font:700 22px/1 Andika,sans-serif;text-align:left;padding:0 10px}
+#out button::before{content:"";position:absolute;inset:auto 0 0 0;height:calc(var(--p)*1%);background:var(--ink);opacity:.2}
+#out button[aria-pressed=true]{border-color:var(--red);color:var(--red)}#out small{position:absolute;right:7px;bottom:7px;font:400 13px/1 Andika,sans-serif;color:var(--soft)}
+#out button:hover{border-color:var(--red)}#out:disabled{opacity:.6}
+@media(max-width:860px){.view{grid-template-columns:minmax(0,5fr) minmax(0,3.2fr) minmax(0,2fr);gap:16px 14px}.view>div{grid-column:1/-1}}
+</style>
+<section id="look" class="wrap">
+<h2 data-t="lookH"></h2><p data-t="lookP"></p>
+<div class="view">
+<figure><canvas id="seen" width="28" height="28"></canvas><figcaption data-t="cap0"></figcaption></figure>
+<figure><canvas id="h1" width="16" height="24"></canvas><figcaption data-t="cap1"></figcaption></figure>
+<figure><canvas id="h2" width="8" height="16"></canvas><figcaption data-t="cap2"></figcaption></figure>
+<div><div id="out"></div><p class="cap" id="teachsay" aria-live="polite"></p><button id="forget" class="plain" data-t="forget" hidden></button></div>
+</div>
+</section>
+
+<style>
+#learn{background:var(--field);color:#fff;padding-block:56px}#learn .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:30px 60px;align-items:center}
+#learn p{max-width:56ch;margin:16px 0 0;color:#dfe5ff}.rows{display:grid;gap:10px}
+.rows div{display:grid;grid-template-columns:8.6em minmax(0,1fr);align-items:center;gap:12px}
+.rows b{white-space:nowrap;display:block;background:#fff;color:#1c2fa8;height:34px;line-height:34px;padding-right:9px;text-align:right;border-radius:2px;min-width:64px}
+@media(max-width:800px){#learn .wrap{grid-template-columns:minmax(0,1fr)}.rows div{grid-template-columns:7em minmax(0,1fr)}}
+</style>
+<section id="learn"><div class="wrap"><div><h2 data-t="learnH"></h2><p data-t="learnP"></p></div><div><p data-t="learnC" style="margin:0 0 14px"></p><div class="rows" id="rows"></div></div></div></section>
+
+<style>
+#how{padding-block:56px 64px}#how .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 60px;margin-top:28px}
+#how h3{margin:0 0 6px;font-size:21px;line-height:1.25}#how p{margin:0;max-width:60ch}
+pre{margin:14px 0 0;padding:16px;overflow-x:auto;background:light-dark(#eef3fd,#1a2045);font:14.5px/1.6 Consolas,Menlo,monospace;border-radius:4px}
+.big{font:700 clamp(40px,6vw,58px)/1.05 Andika,sans-serif;color:var(--ink);display:block}
+#code{display:inline-block;margin-top:34px;color:var(--ink);font-weight:700}
+@media(max-width:800px){#how .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="how" class="wrap"><h2 data-t="howH"></h2>
+<div class="grid">
+<div><h3 data-t="mathH"></h3><p data-t="mathP"></p>
+<pre>def backward(self, G):
+    self.dW[...] = self.X.T @ G
+    self.db[...] = G.sum(axis=0)
+    return G @ self.W.T</pre></div>
+<div><span class="big" id="acc"></span><p data-t="accP"></p></div>
+<div><h3 data-t="gramH"></h3><p data-t="gramP"></p></div>
+<div><h3 data-t="limH"></h3><p data-t="limP"></p></div>
+</div>
+<a id="code" data-t="code" hidden></a>
+</section>
+
+<script src="model.js"></script><script src="results.js"></script><script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
